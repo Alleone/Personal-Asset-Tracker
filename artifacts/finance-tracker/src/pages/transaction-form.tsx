@@ -246,7 +246,7 @@ export default function TransactionForm() {
               <Label htmlFor="note">Примечание (необязательно)</Label>
               <Textarea
                 id="note"
-                placeholder="Для чего это было?"
+                placeholder="Укажите, на что именно был расход или за что вам заплатили (если это доход)"
                 className="resize-none"
                 {...form.register("note")}
                 data-testid="input-note"
