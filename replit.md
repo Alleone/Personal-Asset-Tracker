@@ -23,7 +23,10 @@ A full-stack personal finance tracking web application. Users can register, log 
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm run db:push` — push Drizzle DB schema changes (dev only)
+- `pnpm run db:seed` — seed demo user + sample transactions (`demo@example.com` / `demo1234`)
+- `pnpm run db:migrate` — run Prisma migrate dev (create migration files)
+- `pnpm run db:studio` — open Prisma Studio to browse data
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 - `pnpm --filter @workspace/finance-tracker run dev` — run frontend locally (requires PORT and BASE_PATH)
 
@@ -52,8 +55,10 @@ Routes:
 - `GET /api/dashboard/by-category` — Totals grouped by category and type
 
 ### Database (`lib/db`)
+- Schema managed by **Drizzle ORM** (source of truth) + mirrored in **Prisma** (`lib/db/prisma/schema.prisma`)
 - `users` table: id, email (unique), phone, password_hash, created_at
 - `transactions` table: id, user_id (FK), type (income/expense), amount, date, category, note, created_at, updated_at
+- Seed: `lib/db/prisma/seed.ts` — creates demo user (`demo@example.com` / `demo1234`) + 15 sample transactions with Russian categories
 
 ## Environment Variables
 

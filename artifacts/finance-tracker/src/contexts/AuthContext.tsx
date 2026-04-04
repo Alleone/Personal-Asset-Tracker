@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
-import { UserResponse } from "@workspace/api-client-react/src/generated/api.schemas";
-import { useGetMe } from "@workspace/api-client-react";
+import { setAuthTokenGetter, useGetMe } from "@workspace/api-client-react";
+import type { UserResponse } from "@workspace/api-client-react";
 
 interface AuthContextType {
   token: string | null;

@@ -16,6 +16,7 @@ COPY lib/db/package.json ./lib/db/
 COPY lib/db/tsconfig.json ./lib/db/
 COPY lib/db/src ./lib/db/src
 COPY lib/db/drizzle.config.ts ./lib/db/
+COPY lib/db/prisma ./lib/db/prisma
 
 COPY lib/api-zod/package.json ./lib/api-zod/
 COPY lib/api-zod/tsconfig.json ./lib/api-zod/
@@ -63,10 +64,14 @@ COPY tsconfig.base.json tsconfig.json ./
 
 # Copy api-server production deps
 COPY lib/db/package.json ./lib/db/
+COPY lib/db/prisma ./lib/db/prisma
 COPY lib/api-zod/package.json ./lib/api-zod/
 COPY artifacts/api-server/package.json ./artifacts/api-server/
 
 RUN pnpm install --frozen-lockfile --prod --filter @workspace/api-server...
+
+# Generate Prisma client in production stage
+RUN cd lib/db && npx prisma generate --schema ./prisma/schema.prisma
 
 # Copy built server
 COPY --from=builder /app/artifacts/api-server/dist ./artifacts/api-server/dist
@@ -78,4 +83,5 @@ EXPOSE 8080
 
 ENV PORT=8080
 
-CMD ["node", "--enable-source-maps", "./artifacts/api-server/dist/index.mjs"]
+# Run Prisma migrate deploy then start server
+CMD ["sh", "-c", "cd lib/db && npx prisma migrate deploy --schema ./prisma/schema.prisma; cd /app && node --enable-source-maps ./artifacts/api-server/dist/index.mjs"]

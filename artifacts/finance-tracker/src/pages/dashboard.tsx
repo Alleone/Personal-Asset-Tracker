@@ -47,7 +47,7 @@ export default function Dashboard() {
     }, 1200);
   };
 
-  const { data: summary, isLoading: isLoadingSummary } = useGetDashboardSummary({
+  const { data: summary, isLoading: isLoadingSummary } = useGetDashboardSummary(undefined, {
     query: {
       queryKey: getGetDashboardSummaryQueryKey()
     }
@@ -59,7 +59,7 @@ export default function Dashboard() {
     }
   });
 
-  const { data: categories, isLoading: isLoadingCategories } = useGetByCategory({
+  const { data: categories, isLoading: isLoadingCategories } = useGetByCategory(undefined, {
     query: {
       queryKey: getGetByCategoryQueryKey()
     }

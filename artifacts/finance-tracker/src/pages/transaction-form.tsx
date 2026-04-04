@@ -48,7 +48,7 @@ export default function TransactionForm() {
 
   const { data: txData, isLoading: isLoadingTx } = useGetTransaction(txId, {
     query: {
-      enabled: isEditing && !!txId,
+      enabled: !!isEditing && !!txId,
       queryKey: getGetTransactionQueryKey(txId)
     }
   });
