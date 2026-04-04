@@ -1,0 +1,126 @@
+Build a simple MVP full-stack web application for personal finance tracking.
+
+Main goal:
+Create a working, portable web app that runs in Replit now and can later be deployed to Yandex Cloud.
+
+Important constraints:
+- Keep the project simple and practical
+- Do NOT use Replit Auth
+- Do NOT use Replit-specific database APIs
+- Do NOT build any ML models inside this project
+- Do NOT create microservices
+- Do NOT over-engineer the architecture
+- Focus on a working MVP first
+- Use environment variables and provide a .env.example file
+- Add a Dockerfile for future deployment
+- Add a clear README with setup steps
+
+Tech stack:
+- Next.js
+- TypeScript
+- PostgreSQL
+- Prisma
+- Authentication with email + password
+- JWT or secure session-based auth
+- Clean responsive UI
+- REST API routes or Next.js server actions, whichever is simpler and more stable
+
+Main features:
+1. User registration
+   - email
+   - phone number
+   - password
+
+2. User login and logout
+
+3. Personal dashboard after login
+
+4. Add financial records:
+   - type: income or expense
+   - amount
+   - date
+   - category
+   - optional note
+
+5. Dashboard must display:
+   - total income
+   - total expenses
+   - current balance
+   - cumulative result
+   - recent records list
+
+6. Each user must only see their own data
+
+7. Allow editing and deleting records
+
+8. Add basic filtering:
+   - by date range
+   - by type (income/expense)
+
+Database requirements:
+Create a simple Prisma schema with:
+- User
+  - id
+  - email (unique)
+  - phone
+  - passwordHash
+  - createdAt
+- Transaction
+  - id
+  - userId
+  - type
+  - amount
+  - date
+  - category
+  - note
+  - createdAt
+  - updatedAt
+
+Security requirements:
+- Hash passwords with bcrypt
+- Validate all inputs
+- Protect all authenticated routes
+- Never expose secrets to the frontend
+
+Project structure requirements:
+- Keep the codebase simple and easy to understand
+- Avoid unnecessary abstractions
+- Use one application, not a monorepo
+- Separate concerns cleanly inside the same project:
+  - UI
+  - auth
+  - database
+  - transaction logic
+
+Future ML integration requirements:
+I will train ML models separately in JupyterLab later.
+Do NOT implement ML now.
+But prepare the project for future integration with an external ML API by:
+- creating a small placeholder service/module for future API calls
+- adding commented example functions such as:
+  - getCashGapPrediction(userId)
+  - getBalanceForecast(userId)
+- making sure transaction and summary data can later be sent to an external API
+- not coupling the app to any ML provider
+
+Deployment requirements:
+- The app must be easy to deploy later on Yandex Cloud
+- Use DATABASE_URL for PostgreSQL connection
+- Avoid vendor lock-in
+- Generate a Dockerfile
+- Add .env.example
+- Add README instructions for:
+  - install
+  - database setup
+  - prisma migrate
+  - local run
+  - production build
+
+Developer experience:
+- Include seed/demo data for testing
+- Include basic error handling
+- Include basic empty states in UI
+- Generate complete working code, not stubs
+- Prefer simplicity and reliability over advanced architecture
+
+Please generate the full working MVP project with all necessary files.

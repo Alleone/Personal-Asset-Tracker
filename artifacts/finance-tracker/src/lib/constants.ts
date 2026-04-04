@@ -1,0 +1,16 @@
+export const TRANSACTION_CATEGORIES = [
+  "Salary",
+  "Freelance",
+  "Investment",
+  "Gift",
+  "Other Income",
+  "Food & Dining",
+  "Transport",
+  "Housing",
+  "Healthcare",
+  "Shopping",
+  "Entertainment",
+  "Education",
+  "Utilities",
+  "Other Expense",
+] as const;
