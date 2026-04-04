@@ -1,0 +1,51 @@
+Fix the existing app with a narrow MVP-focused scope.
+
+Context:
+This is my existing personal finance app. In the mobile version I cannot clearly see the logout button and I cannot log out from the account. I want you to fix the mobile UX and then fully test the app again after the changes.
+
+Tasks:
+1. Find the current authentication/session/logout flow in the existing codebase.
+2. Fix the mobile layout so that logout is always available on small screens.
+3. If the logout action exists but is hidden by responsive CSS, navigation, overflow, z-index, or conditional rendering, fix that.
+4. If needed, redesign the mobile header/navigation in the simplest reliable way.
+
+Requirements for the fix:
+- On desktop, keep the current behavior unless a small cleanup is needed.
+- On mobile, add a clearly visible logout entry in one of these stable places:
+  - mobile menu / hamburger menu
+  - profile dropdown that works on touch devices
+  - fixed account/settings section
+- The logout control must be easy to tap on phones.
+- It must fully clear the auth session/token/cookies and redirect the user to the login screen or landing page.
+- Make sure protected pages are inaccessible after logout until the user logs in again.
+- Make sure there is no broken state where the UI says the user is logged out but API requests still succeed.
+
+Also check these mobile UX issues while fixing:
+- buttons cut off by small screens
+- header actions wrapping badly
+- overflow hiding important controls
+- dialogs/drawers unusable on mobile
+- tap targets too small
+- safe spacing for small screens
+
+Testing requirements:
+After implementing the fix, test the app end-to-end.
+At minimum verify:
+1. register
+2. login
+3. dashboard loads
+4. add transaction
+5. edit transaction
+6. delete transaction
+7. logout on desktop
+8. logout on mobile viewport
+9. after logout, protected routes redirect correctly
+10. login again after logout works correctly
+
+Important:
+- Use the built-in browser preview and mobile viewport testing.
+- Use Replit App Testing if available.
+- Fix any issues found during testing.
+- Keep the implementation simple and production-friendly.
+- Do not refactor unrelated parts of the app.
+- Show me exactly which files you changed and summarize the root cause.
