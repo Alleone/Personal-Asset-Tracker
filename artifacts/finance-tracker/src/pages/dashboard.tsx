@@ -1,7 +1,7 @@
 import React from "react";
 import { useGetDashboardSummary, getGetDashboardSummaryQueryKey, useGetRecentTransactions, getGetRecentTransactionsQueryKey, useGetByCategory, getGetByCategoryQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDownRight, ArrowUpRight, DollarSign, Activity } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Activity } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
@@ -54,7 +54,7 @@ export default function Dashboard() {
           <Card className="bg-primary text-primary-foreground border-none shadow-md">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium opacity-90">Общий баланс</CardTitle>
-              <DollarSign className="h-4 w-4 opacity-70" />
+              <span className="text-sm font-bold opacity-70">₽</span>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="text-summary-balance">{formatCurrency(summary.balance)}</div>
@@ -87,7 +87,7 @@ export default function Dashboard() {
 
           <Card className="border-border shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Операций</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Количество операций</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
