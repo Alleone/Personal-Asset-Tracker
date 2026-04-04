@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().email("Введите корректный email"),
+  password: z.string().min(1, "Пароль обязателен"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -44,13 +44,13 @@ export default function Login() {
       {
         onSuccess: (res) => {
           setAuth(res.token, res.user);
-          toast({ title: "Welcome back!" });
+          toast({ title: "Добро пожаловать!" });
           setLocation("/dashboard");
         },
         onError: (err) => {
           toast({ 
-            title: "Login failed", 
-            description: err.data?.error || "Invalid credentials",
+            title: "Ошибка входа", 
+            description: err.data?.error || "Неверные данные",
             variant: "destructive"
           });
         }
@@ -66,17 +66,17 @@ export default function Login() {
             <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4">
               <Wallet className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Welcome to Ledger</h1>
-            <p className="text-muted-foreground text-sm mt-2">Enter your credentials to access your account</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Добро пожаловать в Ledger</h1>
+            <p className="text-muted-foreground text-sm mt-2">Введите данные для входа в аккаунт</p>
           </div>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Электронная почта</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="вы@example.com"
                 {...form.register("email")}
                 data-testid="input-email"
               />
@@ -86,7 +86,7 @@ export default function Login() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Пароль</Label>
               <Input
                 id="password"
                 type="password"
@@ -105,14 +105,14 @@ export default function Login() {
               disabled={loginMutation.isPending}
               data-testid="button-submit"
             >
-              {loginMutation.isPending ? "Signing in..." : "Sign in"}
+              {loginMutation.isPending ? "Вход..." : "Войти"}
             </Button>
           </form>
 
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            Нет аккаунта?{" "}
             <Link href="/register" className="text-primary hover:underline font-medium" data-testid="link-register">
-              Create one
+              Зарегистрироваться
             </Link>
           </div>
         </div>

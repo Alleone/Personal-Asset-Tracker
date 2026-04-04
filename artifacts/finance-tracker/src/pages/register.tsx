@@ -12,9 +12,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const registerSchema = z.object({
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().min(1, "Phone number is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("Введите корректный email"),
+  phone: z.string().min(1, "Номер телефона обязателен"),
+  password: z.string().min(6, "Пароль должен содержать не менее 6 символов"),
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -46,13 +46,13 @@ export default function Register() {
       {
         onSuccess: (res) => {
           setAuth(res.token, res.user);
-          toast({ title: "Account created successfully" });
+          toast({ title: "Аккаунт успешно создан" });
           setLocation("/dashboard");
         },
         onError: (err) => {
           toast({ 
-            title: "Registration failed", 
-            description: err.data?.error || "Could not create account",
+            title: "Ошибка регистрации", 
+            description: err.data?.error || "Не удалось создать аккаунт",
             variant: "destructive"
           });
         }
@@ -68,17 +68,17 @@ export default function Register() {
             <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4">
               <Wallet className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Create an Account</h1>
-            <p className="text-muted-foreground text-sm mt-2">Start managing your finances today</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Создать аккаунт</h1>
+            <p className="text-muted-foreground text-sm mt-2">Начните управлять своими финансами</p>
           </div>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Электронная почта</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="вы@example.com"
                 {...form.register("email")}
                 data-testid="input-email"
               />
@@ -88,11 +88,11 @@ export default function Register() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Номер телефона</Label>
               <Input
                 id="phone"
                 type="tel"
-                placeholder="+1 234 567 8900"
+                placeholder="+7 900 000 00 00"
                 {...form.register("phone")}
                 data-testid="input-phone"
               />
@@ -102,7 +102,7 @@ export default function Register() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Пароль</Label>
               <Input
                 id="password"
                 type="password"
@@ -121,14 +121,14 @@ export default function Register() {
               disabled={registerMutation.isPending}
               data-testid="button-submit"
             >
-              {registerMutation.isPending ? "Creating account..." : "Create account"}
+              {registerMutation.isPending ? "Создание аккаунта..." : "Создать аккаунт"}
             </Button>
           </form>
 
           <div className="mt-8 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            Уже есть аккаунт?{" "}
             <Link href="/login" className="text-primary hover:underline font-medium" data-testid="link-login">
-              Sign in
+              Войти
             </Link>
           </div>
         </div>

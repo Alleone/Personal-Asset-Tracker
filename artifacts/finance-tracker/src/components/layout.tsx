@@ -20,14 +20,14 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   };
 
   const navItems = [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/transactions", label: "Transactions", icon: ListOrdered },
-    { href: "/transactions/new", label: "Add Record", icon: PlusCircle },
+    { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
+    { href: "/transactions", label: "Операции", icon: ListOrdered },
+    { href: "/transactions/new", label: "Добавить запись", icon: PlusCircle },
   ];
 
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row bg-background">
-      {/* Sidebar */}
+      {/* Боковая панель */}
       <aside className="w-full md:w-64 bg-card border-b md:border-b-0 md:border-r border-border flex flex-col">
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
@@ -69,12 +69,12 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
             data-testid="button-logout"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            Sign out
+            Выйти
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Основной контент */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div className="flex-1 p-6 md:p-10 overflow-y-auto">
           <div className="max-w-5xl mx-auto">

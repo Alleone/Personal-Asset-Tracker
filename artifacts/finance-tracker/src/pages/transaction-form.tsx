@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format } from "date-fns";
-import { ArrowLeft, CalendarIcon } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { TRANSACTION_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -26,9 +26,9 @@ import {
 
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
-  amount: z.coerce.number().positive("Amount must be greater than zero"),
-  date: z.string().min(1, "Date is required"),
-  category: z.string().min(1, "Category is required"),
+  amount: z.coerce.number().positive("Сумма должна быть больше нуля"),
+  date: z.string().min(1, "Дата обязательна"),
+  category: z.string().min(1, "Категория обязательна"),
   note: z.string().optional(),
 });
 
@@ -64,13 +64,12 @@ export default function TransactionForm() {
     },
   });
 
-  // Pre-fill form when editing
   useEffect(() => {
     if (isEditing && txData) {
       form.reset({
         type: txData.type,
         amount: txData.amount,
-        date: txData.date.split("T")[0], // Convert ISO string to YYYY-MM-DD
+        date: txData.date.split("T")[0],
         category: txData.category,
         note: txData.note || "",
       });
@@ -83,15 +82,15 @@ export default function TransactionForm() {
         { id: txId, data },
         {
           onSuccess: () => {
-            toast({ title: "Transaction updated" });
+            toast({ title: "Операция обновлена" });
             queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
             queryClient.invalidateQueries({ queryKey: ["/api/dashboard/summary"] });
             setLocation("/transactions");
           },
           onError: (err) => {
             toast({ 
-              title: "Update failed", 
-              description: err.data?.error || "Could not update transaction",
+              title: "Ошибка обновления", 
+              description: err.data?.error || "Не удалось обновить операцию",
               variant: "destructive"
             });
           }
@@ -102,15 +101,15 @@ export default function TransactionForm() {
         { data },
         {
           onSuccess: () => {
-            toast({ title: "Transaction created" });
+            toast({ title: "Операция создана" });
             queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
             queryClient.invalidateQueries({ queryKey: ["/api/dashboard/summary"] });
             setLocation("/transactions");
           },
           onError: (err) => {
             toast({ 
-              title: "Creation failed", 
-              description: err.data?.error || "Could not create transaction",
+              title: "Ошибка создания", 
+              description: err.data?.error || "Не удалось создать операцию",
               variant: "destructive"
             });
           }
@@ -141,7 +140,7 @@ export default function TransactionForm() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          {isEditing ? "Edit Transaction" : "New Transaction"}
+          {isEditing ? "Редактировать операцию" : "Новая операция"}
         </h1>
       </div>
 
@@ -151,7 +150,7 @@ export default function TransactionForm() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label>Type</Label>
+                <Label>Тип</Label>
                 <div className="flex gap-2">
                   <Button
                     type="button"
@@ -164,7 +163,7 @@ export default function TransactionForm() {
                     )}
                     onClick={() => form.setValue("type", "income")}
                   >
-                    Income
+                    Доход
                   </Button>
                   <Button
                     type="button"
@@ -177,16 +176,16 @@ export default function TransactionForm() {
                     )}
                     onClick={() => form.setValue("type", "expense")}
                   >
-                    Expense
+                    Расход
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount</Label>
+                <Label htmlFor="amount">Сумма</Label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="text-muted-foreground sm:text-sm">$</span>
+                    <span className="text-muted-foreground sm:text-sm">₽</span>
                   </div>
                   <Input
                     id="amount"
@@ -207,7 +206,7 @@ export default function TransactionForm() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date">Дата</Label>
                 <div className="relative">
                   <Input
                     id="date"
@@ -223,17 +222,17 @@ export default function TransactionForm() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
+                <Label htmlFor="category">Категория</Label>
                 <Select 
                   value={form.watch("category")} 
                   onValueChange={(val) => form.setValue("category", val)}
                 >
                   <SelectTrigger data-testid="select-category">
-                    <SelectValue placeholder="Select a category" />
+                    <SelectValue placeholder="Выберите категорию" />
                   </SelectTrigger>
                   <SelectContent>
                     {TRANSACTION_CATEGORIES.map(cat => (
-                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -244,10 +243,10 @@ export default function TransactionForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="note">Note (Optional)</Label>
+              <Label htmlFor="note">Примечание (необязательно)</Label>
               <Textarea
                 id="note"
-                placeholder="What was this for?"
+                placeholder="Для чего это было?"
                 className="resize-none"
                 {...form.register("note")}
                 data-testid="input-note"
@@ -261,14 +260,14 @@ export default function TransactionForm() {
                 onClick={() => setLocation("/transactions")}
                 disabled={isPending}
               >
-                Cancel
+                Отмена
               </Button>
               <Button 
                 type="submit" 
                 disabled={isPending}
                 data-testid="button-submit-transaction"
               >
-                {isPending ? "Saving..." : "Save Record"}
+                {isPending ? "Сохранение..." : "Сохранить"}
               </Button>
             </div>
           </form>

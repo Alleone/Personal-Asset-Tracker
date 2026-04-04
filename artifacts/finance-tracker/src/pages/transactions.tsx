@@ -8,9 +8,9 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import { Plus, Search, Filter, Edit2, Trash2, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
@@ -34,14 +34,14 @@ export default function Transactions() {
   const handleDelete = (id: number) => {
     deleteMutation.mutate({ id }, {
       onSuccess: () => {
-        toast({ title: "Transaction deleted" });
+        toast({ title: "Операция удалена" });
         queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
         queryClient.invalidateQueries({ queryKey: ["/api/dashboard/summary"] });
       },
       onError: (err) => {
         toast({ 
-          title: "Failed to delete", 
-          description: err.data?.error || "An error occurred",
+          title: "Ошибка удаления", 
+          description: err.data?.error || "Произошла ошибка",
           variant: "destructive"
         });
       }
@@ -49,20 +49,20 @@ export default function Transactions() {
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+    return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB" }).format(amount);
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground" data-testid="text-transactions-title">Transactions</h1>
-          <p className="text-muted-foreground mt-1">Manage your income and expenses.</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground" data-testid="text-transactions-title">Операции</h1>
+          <p className="text-muted-foreground mt-1">Управляйте доходами и расходами.</p>
         </div>
         <Link href="/transactions/new">
           <Button className="gap-2" data-testid="button-new-transaction">
             <Plus className="w-4 h-4" />
-            Add Record
+            Добавить запись
           </Button>
         </Link>
       </div>
@@ -72,13 +72,13 @@ export default function Transactions() {
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Filter className="w-4 h-4 text-muted-foreground" />
             <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
-              <SelectTrigger className="w-[180px]" data-testid="select-filter-type">
-                <SelectValue placeholder="Filter by type" />
+              <SelectTrigger className="w-[200px]" data-testid="select-filter-type">
+                <SelectValue placeholder="Фильтр по типу" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="income">Income Only</SelectItem>
-                <SelectItem value="expense">Expense Only</SelectItem>
+                <SelectItem value="all">Все типы</SelectItem>
+                <SelectItem value="income">Только доходы</SelectItem>
+                <SelectItem value="expense">Только расходы</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -88,10 +88,10 @@ export default function Transactions() {
           <Table>
             <TableHeader className="bg-muted/30">
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Note</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Дата</TableHead>
+                <TableHead>Категория</TableHead>
+                <TableHead>Примечание</TableHead>
+                <TableHead className="text-right">Сумма</TableHead>
                 <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -113,9 +113,9 @@ export default function Transactions() {
                       <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
                         <Search className="w-6 h-6 text-muted-foreground/50" />
                       </div>
-                      <p>No transactions found.</p>
+                      <p>Операции не найдены.</p>
                       <Link href="/transactions/new">
-                        <Button variant="outline" size="sm">Add your first transaction</Button>
+                        <Button variant="outline" size="sm">Добавить первую операцию</Button>
                       </Link>
                     </div>
                   </TableCell>
@@ -124,7 +124,7 @@ export default function Transactions() {
                 data?.transactions.map(tx => (
                   <TableRow key={tx.id} className="group hover:bg-muted/20" data-testid={`row-transaction-${tx.id}`}>
                     <TableCell className="font-medium whitespace-nowrap text-muted-foreground">
-                      {format(new Date(tx.date), "MMM d, yyyy")}
+                      {format(new Date(tx.date), "d MMM yyyy", { locale: ru })}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -158,18 +158,18 @@ export default function Transactions() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Delete Transaction?</AlertDialogTitle>
+                              <AlertDialogTitle>Удалить операцию?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Are you sure you want to delete this transaction? This action cannot be undone.
+                                Вы уверены, что хотите удалить эту операцию? Это действие нельзя отменить.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogCancel>Отмена</AlertDialogCancel>
                               <AlertDialogAction 
                                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                 onClick={() => handleDelete(tx.id)}
                               >
-                                Delete
+                                Удалить
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>

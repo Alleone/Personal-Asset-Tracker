@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowDownRight, ArrowUpRight, DollarSign, Activity } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 
 export default function Dashboard() {
@@ -26,7 +27,7 @@ export default function Dashboard() {
   });
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+    return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB" }).format(amount);
   };
 
   const expenseCategories = categories?.filter(c => c.type === "expense") || [];
@@ -35,8 +36,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 animate-in fade-in zoom-in duration-500">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground" data-testid="text-dashboard-title">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Here is your financial overview.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground" data-testid="text-dashboard-title">Главная</h1>
+        <p className="text-muted-foreground mt-1">Ваш финансовый обзор.</p>
       </div>
 
       {isLoadingSummary ? (
@@ -52,7 +53,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="bg-primary text-primary-foreground border-none shadow-md">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium opacity-90">Total Balance</CardTitle>
+              <CardTitle className="text-sm font-medium opacity-90">Общий баланс</CardTitle>
               <DollarSign className="h-4 w-4 opacity-70" />
             </CardHeader>
             <CardContent>
@@ -62,7 +63,7 @@ export default function Dashboard() {
           
           <Card className="border-border shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Income</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Общий доход</CardTitle>
               <div className="w-8 h-8 rounded-full bg-chart-1/10 flex items-center justify-center text-chart-1">
                 <ArrowUpRight className="h-4 w-4" />
               </div>
@@ -74,7 +75,7 @@ export default function Dashboard() {
 
           <Card className="border-border shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Expenses</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Общие расходы</CardTitle>
               <div className="w-8 h-8 rounded-full bg-chart-2/10 flex items-center justify-center text-chart-2">
                 <ArrowDownRight className="h-4 w-4" />
               </div>
@@ -86,7 +87,7 @@ export default function Dashboard() {
 
           <Card className="border-border shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Transactions</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Операций</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -100,9 +101,9 @@ export default function Dashboard() {
         <Card className="lg:col-span-2 border-border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-lg">Recent Transactions</CardTitle>
+              <CardTitle className="text-lg">Последние операции</CardTitle>
             </div>
-            <Link href="/transactions" className="text-sm text-primary font-medium hover:underline" data-testid="link-view-all">View all</Link>
+            <Link href="/transactions" className="text-sm text-primary font-medium hover:underline" data-testid="link-view-all">Смотреть все</Link>
           </CardHeader>
           <CardContent>
             {isLoadingRecent ? (
@@ -121,7 +122,7 @@ export default function Dashboard() {
                       </div>
                       <div>
                         <p className="font-medium text-sm text-foreground">{tx.category}</p>
-                        <p className="text-xs text-muted-foreground">{format(new Date(tx.date), "MMM d, yyyy")}</p>
+                        <p className="text-xs text-muted-foreground">{format(new Date(tx.date), "d MMM yyyy", { locale: ru })}</p>
                       </div>
                     </div>
                     <div className={`font-semibold ${tx.type === 'income' ? 'text-chart-1' : 'text-chart-2'}`} data-testid={`text-recent-amount-${tx.id}`}>
@@ -132,8 +133,8 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="text-center py-10 bg-muted/30 rounded-lg border border-dashed border-border">
-                <p className="text-muted-foreground">No recent transactions.</p>
-                <Link href="/transactions/new" className="text-primary hover:underline text-sm font-medium mt-2 inline-block">Add your first transaction</Link>
+                <p className="text-muted-foreground">Нет операций.</p>
+                <Link href="/transactions/new" className="text-primary hover:underline text-sm font-medium mt-2 inline-block">Добавить первую операцию</Link>
               </div>
             )}
           </CardContent>
@@ -141,7 +142,7 @@ export default function Dashboard() {
 
         <Card className="border-border shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">Expenses by Category</CardTitle>
+            <CardTitle className="text-lg">Расходы по категориям</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoadingCategories ? (
@@ -174,7 +175,7 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="h-[250px] flex items-center justify-center text-center text-muted-foreground text-sm border border-dashed rounded-lg bg-muted/30">
-                Not enough data to show breakdown.
+                Недостаточно данных для отображения.
               </div>
             )}
           </CardContent>
