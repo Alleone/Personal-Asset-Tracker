@@ -1,17 +1,39 @@
 # See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# compiled output
-dist
-tmp
-out-tsc
+# ─── Build artifacts ──────────────────────────────────────────────────────────
+dist/
+tmp/
+out-tsc/
 *.tsbuildinfo
-.expo
-.expo-shared
+.expo/
+.expo-shared/
 
-# dependencies
-node_modules
+# ─── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
 
-# IDEs and editors
+# ─── Environment / secrets ────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+libpeerconnection.log
+testem.log
+
+# ─── Replit internal / agent files ───────────────────────────────────────────
+# These are platform-specific and not needed in a public repository
+replit.md
+attached_assets/
+.cache/
+.local/
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+# ─── IDEs and editors ─────────────────────────────────────────────────────────
 /.idea
 .project
 .classpath
@@ -20,30 +42,21 @@ node_modules
 .settings/
 *.sublime-workspace
 
-# IDE - VSCode
+# ─── IDE - VSCode ─────────────────────────────────────────────────────────────
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-yarn-error.log
-testem.log
-/typings
-
-# System Files
+# ─── OS files ─────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
+# ─── Test / coverage ──────────────────────────────────────────────────────────
+coverage/
+/typings
 
-# Replit
-.cache/
-.local/
+# ─── Misc ─────────────────────────────────────────────────────────────────────
+/.sass-cache
+/connect.lock

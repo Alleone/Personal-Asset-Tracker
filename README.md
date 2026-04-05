@@ -1,43 +1,77 @@
-# Personal Finance Tracker
+# Ledger — Personal Finance Tracker
 
-A full-stack personal finance tracking web app built with React, TypeScript, Express, and PostgreSQL.
+A full-stack personal finance tracking web application with a fully Russian-language UI. Users can register, log in, and manage income and expenses through a clean dashboard.
+
+> All UI text, labels, categories, and messages are in **Russian (ru-RU)**.
 
 ## Features
 
-- User registration and login (email, phone number, password)
-- Personal dashboard with total income, expenses, balance, and transaction count
+- User registration and login (email, phone, password)
+- JWT authentication — each user only sees their own data
+- Dashboard: balance, total income, total expenses, transaction count (₽)
+- Pie/bar chart of expenses by category
+- Recent transactions feed on dashboard
 - Add, edit, and delete financial transactions (income or expense)
-- Filter transactions by type (income/expense) and date range
-- Category breakdown chart
-- Recent transactions feed
-- JWT-based authentication — each user only sees their own data
-- ML integration placeholder for future external API calls
+- Filter transactions by type and date range
+- Financial assistant chat widget (static placeholder for future ML integration)
+- Responsive UI — works on mobile and desktop
+- ML integration placeholder for future external model API
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React + Vite + TypeScript |
+| Frontend | React 18 + Vite + TypeScript |
 | Styling | Tailwind CSS + shadcn/ui |
+| Routing | Wouter |
+| State / Data | TanStack Query (React Query) |
 | Backend | Node.js + Express 5 |
-| Database | PostgreSQL + Drizzle ORM |
-| Auth | bcryptjs + JWT |
+| Database | PostgreSQL |
+| ORM | Drizzle ORM (primary) + Prisma (migrations/seed) |
+| Auth | bcryptjs + JWT (jsonwebtoken) |
 | API Contract | OpenAPI 3.1 + Orval codegen |
 | Monorepo | pnpm workspaces |
+| Container | Docker |
+
+## Project Structure
+
+```
+├── artifacts/
+│   ├── api-server/          # Express 5 backend
+│   │   └── src/
+│   │       ├── routes/      # auth, transactions, dashboard
+│   │       └── lib/         # JWT middleware, ML placeholder
+│   └── finance-tracker/     # React + Vite frontend
+│       └── src/
+│           ├── pages/       # login, register, dashboard, transactions
+│           ├── components/  # layout, form, UI components
+│           └── contexts/    # AuthContext (JWT + localStorage)
+├── lib/
+│   ├── db/                  # Drizzle schema + Prisma schema + seed
+│   │   └── prisma/
+│   │       ├── schema.prisma
+│   │       └── seed.ts      # demo user + 15 sample transactions
+│   ├── api-spec/            # OpenAPI 3.1 specification (source of truth)
+│   ├── api-zod/             # Generated Zod validation schemas
+│   └── api-client-react/    # Generated React Query hooks
+├── .env.example
+├── Dockerfile
+└── README.md
+```
 
 ## Prerequisites
 
 - Node.js 24+
-- pnpm (`npm install -g pnpm`)
+- pnpm — `npm install -g pnpm`
 - PostgreSQL 14+
 
-## Setup
+## Local Setup
 
-### 1. Clone and install dependencies
+### 1. Clone and install
 
 ```bash
 git clone <your-repo-url>
-cd finance-tracker
+cd <repo-dir>
 pnpm install
 ```
 
@@ -48,127 +82,138 @@ cp .env.example .env
 ```
 
 Edit `.env` and set:
-- `DATABASE_URL` — your PostgreSQL connection string
-- `JWT_SECRET` — a long, random secret string (use `openssl rand -hex 32`)
 
-### 3. Run database migrations
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Long random string — `openssl rand -hex 32` |
+| `PORT` | Server port (default: `8080`) |
+| `NODE_ENV` | `development` or `production` |
+
+### 3. Push the database schema
 
 ```bash
-pnpm --filter @workspace/db run push
+pnpm run db:push
 ```
 
-### 4. Start the development server
+### 4. (Optional) Seed demo data
+
+Creates a demo account (`demo@example.com` / `demo1234`) with 15 sample transactions:
 
 ```bash
-# Start the API server
+pnpm run db:seed
+```
+
+### 5. Start the development servers
+
+Open two terminals:
+
+```bash
+# Terminal 1 — API server (port 8080 by default)
 pnpm --filter @workspace/api-server run dev
 
-# In another terminal, start the frontend
+# Terminal 2 — Frontend (set PORT to avoid collision)
 PORT=3000 BASE_PATH=/ pnpm --filter @workspace/finance-tracker run dev
 ```
 
-The app will be available at `http://localhost:3000`.
+Frontend: `http://localhost:3000`
+API: `http://localhost:8080`
 
-### 5. (Optional) Seed demo data
+## Database Commands
 
-After registering a user, you can use the API directly to seed transactions:
-
-```bash
-# Register and get a token
-TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"demo@example.com","phone":"+1234567890","password":"demo1234"}' \
-  | node -e "const d=require('fs').readFileSync('/dev/stdin','utf8'); console.log(JSON.parse(d).token)")
-
-# Add a sample transaction
-curl -X POST http://localhost:8080/api/transactions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $TOKEN" \
-  -d '{"type":"income","amount":5000,"date":"2026-01-01","category":"Salary","note":"January salary"}'
-```
+| Command | Description |
+|---|---|
+| `pnpm run db:push` | Push Drizzle schema to DB (dev) |
+| `pnpm run db:seed` | Seed demo user + transactions |
+| `pnpm run db:migrate` | Create a Prisma migration file |
+| `pnpm run db:studio` | Open Prisma Studio (visual DB browser) |
 
 ## Production Build
 
 ```bash
-# Build all packages
+# Typecheck + build all packages
 PORT=8080 BASE_PATH=/ pnpm run build
 
-# Run the production API server
+# Run production server
 NODE_ENV=production PORT=8080 node --enable-source-maps artifacts/api-server/dist/index.mjs
 ```
 
-## Docker / Yandex Cloud Deployment
+## Docker Deployment
 
-### Build the Docker image
+### Build the image
 
 ```bash
-docker build -t finance-tracker .
+docker build -t ledger-finance .
 ```
 
-### Run locally with Docker
+### Run locally
 
 ```bash
 docker run -p 8080:8080 \
   -e DATABASE_URL="postgresql://user:password@host:5432/finance_tracker" \
   -e JWT_SECRET="your-secret-here" \
   -e NODE_ENV=production \
-  finance-tracker
+  ledger-finance
 ```
 
-### Deploy to Yandex Cloud Container Registry
+The Dockerfile automatically runs `prisma migrate deploy` on container startup before launching the server.
+
+### Deploy to Yandex Cloud
 
 ```bash
-# Tag and push to Yandex Container Registry
-docker tag finance-tracker cr.yandex/<registry-id>/finance-tracker:latest
-docker push cr.yandex/<registry-id>/finance-tracker:latest
+docker tag ledger-finance cr.yandex/<registry-id>/ledger-finance:latest
+docker push cr.yandex/<registry-id>/ledger-finance:latest
 ```
 
-Then deploy using Yandex Serverless Containers or Yandex Managed Kubernetes. Set the environment variables (`DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`) in your container/deployment configuration.
+Then deploy via Yandex Serverless Containers or Managed Kubernetes. Set `DATABASE_URL`, `JWT_SECRET`, and `NODE_ENV=production` in your container environment.
 
-## API Routes
+## API Reference
+
+All endpoints are prefixed with `/api`.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/register` | No | Register a new user |
-| POST | `/api/auth/login` | No | Login and get JWT |
-| GET | `/api/auth/me` | Yes | Get current user info |
-| GET | `/api/transactions` | Yes | List transactions (filterable) |
-| POST | `/api/transactions` | Yes | Create a transaction |
-| GET | `/api/transactions/:id` | Yes | Get a transaction |
-| PATCH | `/api/transactions/:id` | Yes | Update a transaction |
-| DELETE | `/api/transactions/:id` | Yes | Delete a transaction |
-| GET | `/api/dashboard/summary` | Yes | Income/expense/balance totals |
-| GET | `/api/dashboard/recent` | Yes | Last 10 transactions |
-| GET | `/api/dashboard/by-category` | Yes | Totals grouped by category |
+| `POST` | `/auth/register` | — | Register a new user |
+| `POST` | `/auth/login` | — | Login, returns JWT |
+| `GET` | `/auth/me` | Bearer | Get current user |
+| `GET` | `/transactions` | Bearer | List transactions (type, dateFrom, dateTo, limit, offset) |
+| `POST` | `/transactions` | Bearer | Create a transaction |
+| `GET` | `/transactions/:id` | Bearer | Get a transaction |
+| `PATCH` | `/transactions/:id` | Bearer | Update a transaction |
+| `DELETE` | `/transactions/:id` | Bearer | Delete a transaction |
+| `GET` | `/dashboard/summary` | Bearer | Income / expense / balance totals |
+| `GET` | `/dashboard/recent` | Bearer | Last 10 transactions |
+| `GET` | `/dashboard/by-category` | Bearer | Totals grouped by category and type |
+
+### Transaction categories (Russian)
+
+`Еда и рестораны`, `Транспорт`, `Жильё`, `Покупки`, `Здоровье`, `Развлечения`, `Образование`, `Коммунальные услуги`, `Зарплата`, `Фриланс`, `Инвестиции`, `Подарок`, `Другое`
+
+## Regenerating API code
+
+If you modify `lib/api-spec/openapi.yaml`, regenerate the client hooks and Zod schemas:
+
+```bash
+pnpm --filter @workspace/api-spec run codegen
+```
 
 ## Future ML Integration
 
 See `artifacts/api-server/src/lib/ml-placeholder.ts` for commented placeholder functions:
 
 - `getCashGapPrediction(userId)` — predict when the user may run short on cash
-- `getBalanceForecast(userId)` — forecast balance N days into the future
-- `getUserFinancialSummary(userId)` — prepare transaction data for ML API payloads
+- `getBalanceForecast(userId)` — forecast balance N days ahead
+- `getUserFinancialSummary(userId)` — format transaction data for ML API payloads
 
-Set `ML_API_URL` in your environment to point to your JupyterLab-trained model API endpoint, then uncomment and implement the functions.
+Set `ML_API_URL` in your environment, then uncomment and implement the functions.
 
-## Project Structure
+## Environment Variables Reference
 
 ```
-├── artifacts/
-│   ├── api-server/        # Express backend
-│   │   └── src/
-│   │       ├── routes/    # auth, transactions, dashboard
-│   │       └── lib/       # JWT auth, ML placeholder
-│   └── finance-tracker/   # React + Vite frontend
-│       └── src/
-│           ├── pages/     # login, register, dashboard, transactions
-│           └── components/
-├── lib/
-│   ├── db/                # Drizzle ORM schema (users, transactions)
-│   ├── api-spec/          # OpenAPI specification
-│   ├── api-zod/           # Generated Zod validation schemas
-│   └── api-client-react/  # Generated React Query hooks
-├── .env.example
-├── Dockerfile
-└── README.md
+DATABASE_URL=postgresql://user:password@localhost:5432/finance_tracker
+JWT_SECRET=change-me-to-a-long-random-secret
+PORT=8080
+NODE_ENV=development
 ```
+
+Copy `.env.example` to `.env` and fill in real values. Never commit `.env`.
